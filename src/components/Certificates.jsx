@@ -26,6 +26,17 @@ export function CertFan({ area, onView }) {
 }
 
 /* The gallery section: holographic cards you can filter and open */
+/* "21" → "Twenty-one", for the heading; the count and the month span follow the CERTS list */
+const ONES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+const words = n => n < 20 ? ONES[n] : TENS[Math.floor(n / 10)] + (n % 10 ? '-' + ONES[n % 10] : '');
+const countWords = n => { const w = n < 100 ? words(n) : String(n); return w[0].toUpperCase() + w.slice(1); };
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const monthIndex = when => { const [m, y] = when.split('–').pop().trim().split(' '); return +y * 12 + MONTHS.indexOf(m.slice(0, 3)); };
+const SPAN_MONTHS = monthIndex(CERTS[0].when) - monthIndex('Jan 2025') + 1;   // counting both the first and the latest month
+const FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const LATEST = (() => { const [m, y] = CERTS[0].when.split('–').pop().trim().split(' '); return `${FULL[MONTHS.indexOf(m.slice(0, 3))]} ${y}`; })();
+
 export function CertGallery({ onView }) {
   const [area, setArea] = useState('all');
   const list = certsIn(area);
@@ -37,8 +48,8 @@ export function CertGallery({ onView }) {
           <div className="flex flex-wrap items-end justify-between gap-6">
             <div>
               <Ep>04 · Certificates</Ep>
-              <h2 className="display text-[clamp(2.6rem,6vw,4.8rem)] mt-3"><Words text="Twenty certificates, twenty-two months." /></h2>
-              <p className="up muted mt-3">From my first Java course in January 2025 to ethical hacking in October 2026. Click any card to view it full size.</p>
+              <h2 className="display text-[clamp(2.6rem,6vw,4.8rem)] mt-3"><Words text={`${countWords(CERTS.length)} certificates, ${words(SPAN_MONTHS)} months.`} /></h2>
+              <p className="up muted mt-3">From my first Java course in January 2025 to {CERTS[0].title} in {LATEST}. Click any card to view it full size.</p>
             </div>
             <div className="up fchips flex flex-wrap gap-2" role="group" aria-label="Filter certificates">
               {AREAS.map(a => (

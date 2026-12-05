@@ -13,6 +13,7 @@ export const GH = 'https://github.com/vishalkrishnagala/';
 
 /* area: ml | sec | data | core   ·   images live in /public/certificates/<id>-640.webp and -1600.webp */
 export const CERTS = [
+  { id: 'claude-code-101', title: 'Claude Code 101', issuer: 'Claude Academy', when: 'Nov 2026', area: 'ml', note: 'Course completion badge' },
   { id: 'nptel-ethical-hacking', title: 'Ethical Hacking', issuer: 'NPTEL', when: 'Jul–Oct 2026', area: 'sec', note: '12-week course' },
   { id: 'nptel-ml', title: 'Introduction to Machine Learning', issuer: 'NPTEL', when: 'Jul–Sep 2026', area: 'ml', note: '8-week course' },
   { id: 'nptel-os', title: 'Introduction to Operating Systems', issuer: 'NPTEL', when: 'Jul–Sep 2026', area: 'core', note: '8-week course' },
