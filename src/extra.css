@@ -206,7 +206,6 @@ dialog#term[open] { display: flex; flex-direction: column; }
 /* Phones: floating game buttons sit at the bottom corner instead of over the content */
 @media (max-width: 899px) {
   #hud { top: auto; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); }
-  #ach-panel { top: auto; right: 10px; bottom: calc(60px + env(safe-area-inset-bottom)); }
 }
 
 /* ---------- Finishing touches ---------- */

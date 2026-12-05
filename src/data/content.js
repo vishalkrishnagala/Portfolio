@@ -271,18 +271,5 @@ export const TECH = [
   ['JavaScript', 'Supabase', 'Flutter', 'JavaFX', 'SQL', 'Burp Suite', 'pandas', 'Groq API']
 ];
 
-export const ACHIEVEMENTS = [
-  ['shock', '💥', 'Shockwave', 'Clicked the particles'],
-  ['gravity', '🌀', 'Gravity well', 'Held the mouse to pull particles in'],
-  ['petal5', '🌸', 'Petal catcher', 'Caught 5 sakura petals'],
-  ['petal20', '🏵️', 'Sakura master', 'Caught 20 sakura petals'],
-  ['curious', '🔍', 'Curious mind', 'Opened a project’s details'],
-  ['collector', '📜', 'Collector', 'Viewed 5 different certificates'],
-  ['explorer', '🧭', 'Explorer', 'Scrolled all the way to the end'],
-  ['hello', '👋', 'Say hello', 'Copied my email or phone'],
-  ['hacker', '💻', 'Hacker', 'Ran sudo in the terminal'],
-  ['konami', '🌈', 'Secret code', 'Found the hidden code']
-];
-
 export const certImg = (id, w) => `/certificates/${id}-${w}.webp`;
 export const shotImg = (slug, n, w) => `/projects/${slug}-${n}-${w}.webp`;

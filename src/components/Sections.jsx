@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { PROFILE, TECH, CONTACT } from '../data/content.js';
 import { Words, Ep, Icon } from './ui.jsx';
 import { CertFan } from './Certificates.jsx';
-import { game } from '../lib/game.js';
 
 const SECTIONS = ['hero', 'ml', 'security', 'projects', 'certificates', 'contact'];
 
@@ -97,7 +96,7 @@ export function AreaSection({ id, shape, num, ep, title, area, body, pills, onVi
 
 export function Contact() {
   const [copied, setCopied] = useState('');
-  const copy = v => { navigator.clipboard?.writeText(v); setCopied(v); game.unlock('hello'); setTimeout(() => setCopied(''), 1200); };
+  const copy = v => { navigator.clipboard?.writeText(v); setCopied(v); setTimeout(() => setCopied(''), 1200); };
   return (
     <section className="chapter" id="contact" data-shape="5">
       <span className="ep-num" aria-hidden="true">05</span>

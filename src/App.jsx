@@ -2,10 +2,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Header, Rail, Hero, Marquee, AreaSection, Contact } from './components/Sections.jsx';
 import { Projects, ProjectDialog } from './components/Projects.jsx';
 import { CertGallery, CertViewer, useCertViewer } from './components/Certificates.jsx';
-import { Hud, Toasts, Terminal } from './components/Game.jsx';
+import { Hud, Terminal } from './components/Game.jsx';
 import { startEffects } from './lib/effects.js';
 import { startRipples } from './lib/ripple.js';
-import { game } from './lib/game.js';
 
 /* Short intro: the name draws in and the curtain lifts. Once per visit; skipped for reduced motion. */
 function Intro() {
@@ -54,7 +53,6 @@ export default function App() {
 
   useEffect(() => {
     const stop = startEffects(), stopRipples = startRipples();
-    game.tipOnce();
 
     // 3D particles: only after the page has painted and the browser is idle, and never on
     // reduced-motion, data-saver or low-memory devices (the page works fully without them).
@@ -74,7 +72,7 @@ export default function App() {
       if (e.key === '`' || e.key === '~') { e.preventDefault(); setTerm(true); return; }
       const key = e.key.toLowerCase();
       k = key === KONAMI[k] ? k + 1 : (key === KONAMI[0] ? 1 : 0);
-      if (k === KONAMI.length) { k = 0; dispatchEvent(new Event('rainbow')); game.unlock('konami'); }
+      if (k === KONAMI.length) { k = 0; dispatchEvent(new Event('rainbow')); }
     };
     addEventListener('keydown', onKey);
     return () => { stop(); stopRipples(); removeEventListener('keydown', onKey); if (idle && 'cancelIdleCallback' in window) cancelIdleCallback(idle); };
@@ -109,7 +107,6 @@ export default function App() {
     </main>
 
     <Hud onTerminal={() => setTerm(true)} />
-    <Toasts />
     <ToTop />
     <ProjectDialog index={project} onClose={closeProject} />
     <CertViewer state={viewer.state} onClose={viewer.close} />

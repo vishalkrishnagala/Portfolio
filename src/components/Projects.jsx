@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { PROJECTS, GH, shotImg } from '../data/content.js';
 import { Words, Ep, Icon, useDialog } from './ui.jsx';
-import { game } from '../lib/game.js';
 
 const TAGC = { AI: 'accent-mint', ML: 'accent-mint', Security: 'accent-coral' };
 
@@ -84,7 +83,7 @@ function ProjectRow({ p, i, onOpen }) {
   const [cur, setCur] = useState(0);
   const s = slides[cur];
   const { swiped, handlers } = useSwipe(slides.length, setCur);
-  const open = () => { if (swiped.current) { swiped.current = false; return; } onOpen(i); game.unlock('curious'); };
+  const open = () => { if (swiped.current) { swiped.current = false; return; } onOpen(i); };
   return (
     <article className={'prow' + (i % 2 ? ' flip' : '')} style={{ '--d': `${(i % 2) * 60}ms` }}>
       <div className="proj" onClick={open} role="button" tabIndex={0} aria-label={`${p.name}: open case study`} onKeyDown={e => e.key === 'Enter' && open()}>

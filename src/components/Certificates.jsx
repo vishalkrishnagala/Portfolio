@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CERTS, AREAS, certImg } from '../data/content.js';
 import { Words, Ep, Icon, useDialog } from './ui.jsx';
-import { game } from '../lib/game.js';
 
 const AREA_NAME = { ml: 'ML & AI', sec: 'Security', data: 'Data', core: 'Programming' };
 export const certsIn = area => (area === 'all' ? CERTS : CERTS.filter(c => c.area === area));
@@ -82,7 +81,6 @@ export function CertViewer({ state, onClose }) {
   useEffect(() => { if (state) { setI(state.index); setZoom(false); } }, [state]);
   useEffect(() => {
     if (!c) return;
-    game.viewCert(c.id);
     [list[i + 1], list[i - 1]].forEach(n => { if (n) { const im = new Image(); im.src = certImg(n.id, 1600); } }); // preload neighbours
     stripRef.current?.querySelector('[aria-current="true"]')?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
   }, [c, i, list]);
