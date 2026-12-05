@@ -1,0 +1,7 @@
+node_modules
+dist
+.vercel
+.playwright-mcp
+*.log
+.DS_Store
+.env*
