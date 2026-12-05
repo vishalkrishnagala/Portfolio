@@ -1,0 +1,300 @@
+/* ================= New in the React build ================= */
+
+/* ---------- Certificate fan (ML & Security sections) ---------- */
+.fan-wrap { display: flex; align-items: center; gap: 1.6rem; flex-wrap: wrap; }
+.fan { position: relative; width: 230px; height: 150px; flex-shrink: 0; cursor: pointer; background: none; margin-left: 26px; }
+.fan .fc { display: block; position: absolute; left: 0; top: 0; width: 200px; aspect-ratio: 1.42; border-radius: 10px; overflow: hidden; background: #fff;
+  box-shadow: 0 12px 30px rgba(0,0,0,.45), 0 0 0 1px rgba(255,255,255,.08); transform-origin: 50% 140%;
+  transition: transform .7s cubic-bezier(.16,1,.3,1); }
+.fan .fc img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.fan .fc:nth-child(1) { transform: rotate(-7deg) translateX(0); z-index: 1; }
+.fan .fc:nth-child(2) { transform: rotate(0deg) translateX(12px); z-index: 2; }
+.fan .fc:nth-child(3) { transform: rotate(7deg) translateX(24px); z-index: 3; }
+.fan:hover .fc:nth-child(1), .fan:focus-visible .fc:nth-child(1) { transform: rotate(-16deg) translate(-14px, -6px); }
+.fan:hover .fc:nth-child(2), .fan:focus-visible .fc:nth-child(2) { transform: rotate(0deg) translate(14px, -14px); }
+.fan:hover .fc:nth-child(3), .fan:focus-visible .fc:nth-child(3) { transform: rotate(16deg) translate(42px, -6px); }
+.fan-label .big { font: 600 clamp(2.4rem, 4vw, 3.4rem)/1 'Clash Grotesk', sans-serif; letter-spacing: -.03em;
+  background: linear-gradient(120deg, var(--c1), var(--c2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* ---------- Holographic certificate cards ---------- */
+.cert { position: relative; display: block; width: 100%; text-align: left; border-radius: 18px; padding: 10px 10px 16px; cursor: pointer;
+  background: rgba(16,14,22,.72); border: 1px solid rgba(238,235,229,.09); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  transform-style: preserve-3d; transition: transform .5s cubic-bezier(.16,1,.3,1), border-color .25s, opacity .8s ease var(--d, 0s), translate .9s cubic-bezier(.16,1,.3,1) var(--d, 0s);
+  opacity: 0; translate: 0 26px; }
+.in .cert { opacity: 1; translate: 0 0; }
+.cert:hover, .cert:focus-visible { border-color: rgba(255,143,199,.5); }
+.cert .face { display: block; position: relative; aspect-ratio: 1.42; border-radius: 10px; overflow: hidden; background: #fff; transform: translateZ(24px); }
+.cert .face img { width: 100%; height: 100%; object-fit: cover; object-position: top; transition: transform .8s cubic-bezier(.16,1,.3,1); }
+.cert:hover .face img { transform: scale(1.04); }
+/* holo foil: a rainbow sheen that follows the pointer, like a rare trading card */
+.cert .foil { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: color-dodge; opacity: 0; transition: opacity .35s;
+  background:
+    radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.55), transparent 38%),
+    linear-gradient(115deg, transparent 20%, rgba(255,143,199,.55) 35%, rgba(125,211,252,.55) 48%, rgba(255,209,102,.55) 60%, transparent 75%);
+  background-size: 100% 100%, 250% 250%; background-position: center, var(--fx, 50%) var(--fy, 50%); }
+.cert:hover .foil { opacity: .55; }
+.cert .area { display: inline-flex; align-items: center; gap: .45em; font: 500 11.5px 'JetBrains Mono', monospace; }
+.cert .area i { width: 7px; height: 7px; border-radius: 50%; background: var(--ac); box-shadow: 0 0 8px var(--ac); }
+.area-ml { --ac: #5EEAD4; } .area-sec { --ac: #FF6B6B; } .area-data { --ac: #FFD166; } .area-core { --ac: #C4B5FD; }
+
+/* ---------- Certificate viewer ---------- */
+dialog#cviewer { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: rgba(6,6,11,.94); color: var(--text); overflow: hidden; }
+dialog#cviewer::backdrop { background: rgba(4,4,8,.7); backdrop-filter: blur(6px); }
+dialog#cviewer[open] { animation: fadein .3s ease; }
+@keyframes fadein { from { opacity: 0; } }
+.cv-stage { position: absolute; inset: 64px 72px 170px; display: flex; align-items: center; justify-content: center; overflow: hidden; touch-action: pan-y; }
+.cv-img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; border-radius: 10px; box-shadow: 0 30px 80px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.08);
+  cursor: zoom-in; transition: transform .45s cubic-bezier(.16,1,.3,1), opacity .25s; user-select: none; -webkit-user-drag: none; }
+.cv-img.zoom { cursor: zoom-out; transform: scale(2.2); }
+.cv-img.swap { opacity: 0; transform: translateX(var(--dir, 30px)) scale(.97); }
+.cv-top { position: absolute; top: 0; inset-inline: 0; height: 64px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; }
+.cv-btn { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; border: 1px solid rgba(238,235,229,.2); background: rgba(16,14,22,.7); transition: border-color .2s, transform .2s; }
+.cv-btn:hover { border-color: var(--sakura); transform: scale(1.06); }
+.cv-prev, .cv-next { position: absolute; top: calc(50% - 75px); z-index: 2; }
+.cv-prev { left: 12px; } .cv-next { right: 12px; }
+.cv-bottom { position: absolute; bottom: 0; inset-inline: 0; height: 170px; padding: 12px 20px 16px; display: flex; flex-direction: column; gap: 12px; }
+.cv-strip { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 6px; scrollbar-width: thin; }
+.cv-strip button { flex-shrink: 0; width: 84px; aspect-ratio: 1.42; border-radius: 6px; overflow: hidden; opacity: .45; outline: 2px solid transparent; outline-offset: 2px; transition: opacity .2s, outline-color .2s; background: #fff; }
+.cv-strip button img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.cv-strip button[aria-current="true"] { opacity: 1; outline-color: var(--sakura); }
+.cv-strip button:hover { opacity: .85; }
+@media (max-width: 767px) {
+  .cv-stage { inset: 60px 10px 190px; }
+  .cv-prev, .cv-next { top: auto; bottom: 196px; }
+  .cv-bottom { height: 190px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cert { opacity: 1; translate: none; transition: none; }
+  .fan .fc { transition: none; }
+  .cv-img { transition: none; }
+}
+
+/* speed-line layer, project dialog code image, reduced motion */
+#lines { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; opacity: 0; transition: opacity .6s; }
+@media (prefers-reduced-motion: reduce) {
+  .roles .caret { animation: none; }
+  #project-grid .proj, #contact-grid .contact { opacity: 1; translate: none; }
+}
+
+/* ---------- Projects as case-study rows ---------- */
+.prow { display: grid; gap: 16px 56px; align-items: start;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); grid-template-areas: "shot text" "thumbs text"; }
+.prow.flip { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); grid-template-areas: "text shot" "text thumbs"; }
+.prow > .proj { grid-area: shot; padding: 12px; }
+.prow > .pthumbs { grid-area: thumbs; }
+.prow > .ptext { grid-area: text; align-self: center; }
+@media (max-width: 1023px) {
+  .prow, .prow.flip { grid-template-columns: minmax(0, 1fr); grid-template-areas: "shot" "thumbs" "text"; }
+}
+.pthumbs { display: flex; gap: 8px; flex-wrap: wrap; }
+.pthumbs { position: relative; z-index: 2; }
+.pthumbs button { width: 92px; aspect-ratio: 16 / 10; border-radius: 8px; overflow: hidden; background: #0d0f14; isolation: isolate;
+  outline: 2px solid transparent; outline-offset: 2px; transition: filter .2s, outline-color .2s; filter: brightness(.45) saturate(.6); }
+.pthumbs button img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+.pthumbs button:hover { filter: brightness(.8); }
+.pthumbs button[aria-pressed="true"] { filter: none; }
+.pthumbs button[aria-pressed="true"] { opacity: 1; outline-color: var(--sakura); }
+.shot.portrait { object-fit: contain; background: #0d0f14; }
+
+/* ---------- Case study dialog ---------- */
+dialog#pmodal { width: min(1120px, calc(100% - 24px)); }
+.cs { position: relative; }
+.cs-close { position: sticky; top: 14px; float: right; margin: 14px 14px 0 0; z-index: 3; }
+.cs-frame .shot { aspect-ratio: auto; max-height: 64vh; object-fit: contain; background: #0b0b0f; }
+.cs-h { font: 600 1.3rem/1.2 'Clash Grotesk', sans-serif; letter-spacing: -.01em; margin-bottom: .8rem; display: flex; align-items: center; gap: .6rem; }
+.cs-h::before { content: ''; width: 18px; height: 3px; border-radius: 3px; background: linear-gradient(90deg, var(--sunset), var(--sakura)); }
+.cs-block { font-size: 15.5px; line-height: 1.7; color: color-mix(in srgb, var(--text) 92%, transparent); }
+.cs-block p { max-width: 75ch; }
+.cs-steps { display: grid; gap: 12px; counter-reset: none; }
+.cs-steps li { display: flex; gap: 14px; align-items: flex-start; }
+.cs-steps .num { flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font: 600 13px 'JetBrains Mono', monospace;
+  color: #2A0F1A; background: linear-gradient(135deg, var(--sunset), var(--sakura)); margin-top: 1px; }
+.more .contact { text-decoration: none; }
+
+/* ---------- Screenshots: shimmer while loading, crossfade on switch ---------- */
+.shotbox { position: relative; background: #0d0f14; }
+.shotbox.loading::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(100deg, transparent 20%, rgba(255,255,255,.06) 50%, transparent 80%); background-size: 200% 100%; animation: shimmer 1.2s linear infinite; }
+@keyframes shimmer { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+.shotbox.loading .shot { opacity: 0; }
+.shot { transition: opacity .4s ease, transform .8s cubic-bezier(.16,1,.3,1); }
+.swap-in { animation: swapin .55s cubic-bezier(.16,1,.3,1); }
+@keyframes swapin { from { opacity: 0; transform: scale(1.025); filter: blur(4px); } }
+.shot.square { object-fit: contain; background: radial-gradient(circle at 50% 40%, #2a2f3a, #121318); padding: 6%; }
+.shot-missing { aspect-ratio: 16 / 10; display: grid; place-items: center; text-align: center; padding: 2rem; color: var(--muted); font-size: 14px; }
+.codeview { margin: 0; aspect-ratio: 16 / 10; overflow: auto; padding: 18px 22px; background: #0F1117; color: #CFE3F5; font: 13px/1.7 'JetBrains Mono', monospace; white-space: pre; }
+.cs-frame .codeview { aspect-ratio: auto; max-height: 64vh; font-size: 14px; }
+.codethumb { display: grid; place-items: center; width: 100%; height: 100%; background: #0F1117; color: var(--mint); font: 600 15px 'JetBrains Mono', monospace; }
+
+/* ---------- Project rows: the screenshot wipes in when it scrolls into view ---------- */
+#project-grid .proj .frame { clip-path: inset(0 100% 0 0 round 12px); transition: clip-path 1.2s cubic-bezier(.77,0,.18,1) calc(var(--d, 0s) + .1s); }
+#project-grid .prow.flip .proj .frame { clip-path: inset(0 0 0 100% round 12px); }
+#project-grid .prow.seen .proj .frame { clip-path: inset(0 0 0 0 round 12px); }
+#project-grid .prow .ptext { opacity: 0; translate: 0 26px; transition: opacity .9s ease .25s, translate 1s cubic-bezier(.16,1,.3,1) .25s; }
+#project-grid .prow.seen .ptext { opacity: 1; translate: 0 0; }
+#project-grid .prow .pthumbs { opacity: 0; transition: opacity .8s ease .6s; }
+#project-grid .prow.seen .pthumbs { opacity: 1; }
+.scroll-mt-28 { scroll-margin-top: 7rem; }
+
+/* ---------- Case study: sections rise in one after another ---------- */
+dialog#pmodal[open] .cs-block { animation: rise .7s cubic-bezier(.16,1,.3,1) both; animation-delay: calc(var(--k, 0) * 70ms + 80ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+
+/* ---------- Opening intro: name draws in, then the curtain lifts ---------- */
+#intro { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: #07070D; pointer-events: none;
+  animation: curtain .9s cubic-bezier(.77,0,.18,1) 1.25s forwards; }
+#intro .mark { font: 600 clamp(2.4rem, 7vw, 4.5rem)/1 'Clash Grotesk', sans-serif; letter-spacing: -.03em; display: flex; gap: .02em; }
+#intro .mark span { display: inline-block; background: linear-gradient(100deg, #FFE1B8, #FFB86B, #FF8FC7, #C4B5FD); -webkit-background-clip: text; background-clip: text; color: transparent;
+  transform: translateY(110%); opacity: 0; animation: letter .7s cubic-bezier(.16,1,.3,1) forwards; animation-delay: calc(var(--i) * 55ms); }
+#intro .line { position: absolute; left: 50%; top: calc(50% + 3.2rem); width: 160px; height: 2px; margin-left: -80px; border-radius: 2px; overflow: hidden; background: rgba(255,255,255,.08); }
+#intro .line::after { content: ''; position: absolute; inset: 0; transform-origin: left; background: linear-gradient(90deg, var(--sky), var(--sakura), var(--sunset)); animation: fill 1.1s cubic-bezier(.65,0,.35,1) .1s both; }
+@keyframes letter { to { transform: none; opacity: 1; } }
+@keyframes fill { from { transform: scaleX(0); } }
+@keyframes curtain { to { clip-path: inset(0 0 100% 0); } }
+#intro { clip-path: inset(0 0 0 0); }
+
+@media (prefers-reduced-motion: reduce) {
+  #project-grid .proj .frame, #project-grid .prow.flip .proj .frame { clip-path: none; transition: none; }
+  #project-grid .prow .ptext, #project-grid .prow .pthumbs { opacity: 1; translate: none; transition: none; }
+  .swap-in, dialog#pmodal[open] .cs-block { animation: none; }
+  #intro { display: none; }
+}
+
+/* ---------- Terminal: flexible layout, quick commands, phone-friendly ---------- */
+dialog#term[open] { display: flex; flex-direction: column; }
+#term-out { flex: 1; height: auto; min-height: 0; overflow-wrap: anywhere; }
+#term form { min-width: 0; }
+#term input { min-width: 0; width: 100%; }
+#term input::placeholder { color: #4B5563; }
+#term .tclose { margin-left: auto; width: 28px; height: 28px; border-radius: 8px; color: var(--muted); display: grid; place-items: center; font-size: 13px; }
+#term .tclose:hover { background: rgba(255,255,255,.08); color: #fff; }
+.tchips { display: flex; gap: 6px; padding: 8px 14px 0; overflow-x: auto; scrollbar-width: none; flex-shrink: 0; }
+.tchips::-webkit-scrollbar { display: none; }
+.tchips button { flex-shrink: 0; padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(94,234,212,.25); background: rgba(94,234,212,.06);
+  color: var(--mint); font: 12px 'JetBrains Mono', monospace; transition: background .2s, border-color .2s; }
+.tchips button:hover, .tchips button:active { background: rgba(94,234,212,.16); border-color: var(--mint); }
+@media (max-width: 640px) {
+  dialog#term { width: 100%; max-width: 100%; height: 78dvh; max-height: 78dvh; margin: auto 0 0; border-radius: 18px 18px 0 0; border-width: 1px 0 0; }
+  dialog#term[open] { animation: sheet .38s cubic-bezier(.16,1,.3,1); }
+  #term-out { font-size: 12.5px; padding: 12px 14px 4px; }
+  #term form { padding: 8px 14px calc(12px + env(safe-area-inset-bottom)); }
+  #term .tuser { display: none; }
+  #term input { font-size: 16px; } /* 16px stops iOS from zooming in on focus */
+}
+@keyframes sheet { from { transform: translateY(100%); } }
+
+/* ---------- Phones: tighter spacing, two-column certificates, swipeable filter rows ---------- */
+@media (max-width: 899px) {
+  .copy, .mtop { padding-top: 38svh; }
+  .chapter.hero .copy { padding-top: 44svh; }
+  #projects > div, #certificates > div { padding-top: 4rem; padding-bottom: 4rem; }
+  #project-grid { margin-top: 2.5rem; }
+  #project-grid > * + * { margin-top: 4.5rem; }
+}
+@media (max-width: 640px) {
+  .cert { padding: 6px 6px 10px; border-radius: 14px; }
+  .cert .face { border-radius: 8px; }
+  .cert .area { font-size: 10px; }
+  .fchips, #projects nav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -1.5rem; padding-inline: 1.5rem; padding-block: 4px;
+    mask-image: linear-gradient(90deg, transparent, #000 1.2rem, #000 calc(100% - 1.2rem), transparent); }
+  .fchips::-webkit-scrollbar, #projects nav::-webkit-scrollbar { display: none; }
+  .fchips > *, #projects nav > * { flex-shrink: 0; }
+  .pthumbs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .pthumbs button { width: 76px; flex-shrink: 0; }
+}
+/* Phones: floating game buttons sit at the bottom corner instead of over the content */
+@media (max-width: 899px) {
+  #hud { top: auto; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); }
+  #ach-panel { top: auto; right: 10px; bottom: calc(60px + env(safe-area-inset-bottom)); }
+}
+
+/* ---------- Finishing touches ---------- */
+/* 1. Certificates: a holo sheen sweeps across each card once as it appears (phones have no hover) */
+.in .cert .foil { animation: foilsweep 1.6s cubic-bezier(.3,.6,.3,1) calc(var(--d, 0s) + .5s) 1 both; }
+@keyframes foilsweep {
+  0% { opacity: 0; background-position: center, 0% 0%; }
+  35% { opacity: .5; }
+  100% { opacity: 0; background-position: center, 100% 100%; }
+}
+.cert:hover .foil { animation: none; }
+
+/* 2. Project cards: a slow aurora border that turns, brighter on hover */
+@property --ang { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.prow .proj::before { content: ''; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; pointer-events: none; z-index: 1;
+  background: conic-gradient(from var(--ang), transparent 0 55%, #FF8FC7 70%, #7DD3FC 82%, #FFD166 92%, transparent);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  opacity: .35; transition: opacity .4s; animation: aurora 7s linear infinite; }
+.prow .proj:hover::before { opacity: 1; }
+@keyframes aurora { to { --ang: 360deg; } }
+
+/* 3. Touch screens: buttons and cards press in when tapped */
+@media (pointer: coarse) {
+  .btn, .fchip, .cert, .proj, .pthumbs button, .tchips button, #hud button { transition-property: transform, opacity, translate, border-color, background, filter; }
+  .btn:active, .fchip:active, .pthumbs button:active, .tchips button:active, #hud button:active { transform: scale(.95); }
+  .cert:active, .proj:active { transform: scale(.98); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .in .cert .foil, .prow .proj::before, dialog#term[open] { animation: none; }
+}
+
+/* ---------- Tap ripples ---------- */
+.ripple-clip { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; z-index: 3; }
+.tap-ripple { position: absolute; border-radius: 50%; pointer-events: none; transform: scale(0); opacity: .5;
+  background: radial-gradient(circle, rgba(255,143,199,.55), rgba(125,211,252,.25) 45%, transparent 70%);
+  animation: tap-ripple .7s cubic-bezier(.16,1,.3,1) forwards; }
+@keyframes tap-ripple { to { transform: scale(1); opacity: 0; } }
+
+/* ---------- Slide dots on screenshots (swipe on phones) ---------- */
+.frame { position: relative; }
+.sdots { position: absolute; left: 50%; bottom: 10px; translate: -50% 0; display: flex; gap: 5px; padding: 5px 8px; border-radius: 99px;
+  background: rgba(8,8,12,.55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); pointer-events: none; }
+.sdots i { width: 6px; height: 6px; border-radius: 99px; background: rgba(255,255,255,.35); transition: width .35s cubic-bezier(.16,1,.3,1), background .35s; }
+.sdots i.on { width: 18px; background: linear-gradient(90deg, var(--sakura), var(--sky)); }
+@media (pointer: fine) { .prow .sdots { display: none; } }   /* desktop has the thumbnails */
+.frame { touch-action: pan-y; }
+
+/* ---------- Back-to-top button with a scroll-progress ring ---------- */
+#totop { position: fixed; left: 14px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 39; width: 44px; height: 44px; border-radius: 50%;
+  display: grid; place-items: center; color: #fff; background: rgba(14,12,20,.75); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,.1); opacity: 0; translate: 0 16px; pointer-events: none; transition: opacity .35s, translate .45s cubic-bezier(.16,1,.3,1); }
+#totop.show { opacity: 1; translate: 0 0; pointer-events: auto; }
+#totop::before { content: ''; position: absolute; inset: -2px; border-radius: 50%; padding: 2px;
+  background: conic-gradient(var(--sakura) calc(var(--sp, 0) * 1turn), transparent 0);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+@media (min-width: 900px) { #totop { left: auto; right: 22px; bottom: 22px; } }
+
+/* ---------- Scroll-linked motion (where the browser supports it; Chrome/Android/Edge) ---------- */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    #project-grid .proj { animation: rise-in linear both; animation-timeline: view(); animation-range: entry 0% cover 35%; }
+    @keyframes rise-in { from { scale: .9; filter: brightness(.6) saturate(.7); } to { scale: 1; filter: none; } }
+    .ep-num { animation: num-drift linear both; animation-timeline: view(); }
+    @keyframes num-drift { from { rotate: -6deg; } to { rotate: 6deg; } }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) { .tap-ripple, .sdots i { animation: none; transition: none; } #totop { transition: none; } }
+
+/* No blinking text cursor when clicking ordinary text (e.g. with Chrome's caret browsing on);
+   input boxes keep their cursor. */
+html { caret-color: transparent; }
+input, textarea, [contenteditable="true"] { caret-color: auto; }
+/* the contact section is now the last thing on the page: give it breathing room above the floating buttons */
+#contact { padding-bottom: 5rem; }
+
+/* ---------- Tablets in portrait (iPad etc.): taller screens, so give the 3D shape more room,
+   and use the extra width for bigger, more comfortable text ---------- */
+@media (min-width: 600px) and (max-width: 899px) {
+  .copy, .mtop { padding-top: 46svh; }
+  .chapter.hero .copy { padding-top: 50svh; }
+  .copy p, .ptext > p { font-size: 17px; }
+  .copy .pill, .chapter .pill { font-size: 14px; }
+  #project-grid .ptext h3 { font-size: 2.6rem; }
+  .pthumbs button { width: 110px; }
+}
+/* Tablets in landscape / small laptops: slightly larger reading text */
+@media (min-width: 900px) and (max-width: 1279px) {
+  .copy p { font-size: 17px; }
+}
