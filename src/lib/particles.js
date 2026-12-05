@@ -6,6 +6,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { MeshSurfaceSampler } from 'three/examples/jsm/math/MeshSurfaceSampler.js';
+import { CERTS } from '../data/content.js';
 
 export async function startParticles(canvas) {
   await document.fonts.load('700 100px "Clash Grotesk"').catch(() => {});
@@ -65,7 +66,7 @@ export async function startParticles(canvas) {
     for (let i = 0; i < N; i++) { const j = Math.floor(rnd() * k) * 2; a.set([(px[j] - 512) * sc + (rnd() - .5) * .02, -(px[j + 1] - 256) * sc + (rnd() - .5) * .02, (rnd() - .5) * .35], i * 3); }
     return a;
   }
-  const SHAPES = [sphere(), network(), padlock(), text('</>', 3.9), text('20', 4.2), text('hello', 3.9)];
+  const SHAPES = [sphere(), network(), padlock(), text('</>', 3.9), text(String(CERTS.length), 4.2), text('hello', 3.9)];
   const TINTS = [[0xFFB86B, 0xFF6FAE], [0x5EEAD4, 0x7DD3FC], [0xFF5C5C, 0xFFB020], [0xFF8FC7, 0xC4B5FD], [0xFFD166, 0xFF9F68], [0xFF7EB6, 0x7AD7FF]]
     .map(([a, b]) => [new THREE.Color(a), new THREE.Color(b)]);
 
