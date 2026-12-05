@@ -185,17 +185,16 @@ export async function startParticles(canvas) {
     toNdc(e.clientX, e.clientY, mouse); mouseActive = true;
   }, { passive: true });
   // Click/tap empty space = shockwave. Hold the mouse = gravity well.
-  const interactive = t => t.closest('a, button, input, textarea, select, label, dialog, .proj, .cert, .fan, .contact, #hud, #ach-panel');
+  const interactive = t => t.closest('a, button, input, textarea, select, label, dialog, .proj, .cert, .fan, .contact, #hud');
   addEventListener('pointerdown', e => {
     if (interactive(e.target)) return;
     downAt = performance.now();
-    if (e.pointerType === 'mouse') holdTimer = setTimeout(() => { holding = true; dispatchEvent(new CustomEvent('ach', { detail: 'gravity' })); }, 260);
+    if (e.pointerType === 'mouse') holdTimer = setTimeout(() => { holding = true; }, 260);
   });
   addEventListener('pointerup', e => {
     clearTimeout(holdTimer);
     if (!holding && downAt && performance.now() - downAt < 260 && !interactive(e.target)) {
       toNdc(e.clientX, e.clientY, uniforms.uShockPos.value); uniforms.uShockT.value = 0;
-      dispatchEvent(new CustomEvent('ach', { detail: 'shock' }));
       if (e.pointerType === 'touch') try { navigator.vibrate?.(10); } catch { /* unsupported */ }
     }
     holding = false; downAt = 0;

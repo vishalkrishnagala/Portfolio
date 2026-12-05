@@ -1,7 +1,6 @@
 /* Page-wide effects that work on the rendered DOM. Started once by App after mount. */
 import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
-import { game } from './game.js';
 
 const SKY = [
   ['#3A1C71', '#D7466F', '#FF8C42'], // hero: dusk violet, sakura red, sunset
@@ -38,7 +37,6 @@ export function startEffects() {
     sections.forEach((s, i) => { if (s.getBoundingClientRect().top <= mid) cur = i; });
     if (rail) [...rail.children].forEach((d, i) => d.classList.toggle('on', i === cur));
     if (cur !== skyCur && sky) { skyCur = cur; const [a, b, c] = SKY[cur] || SKY[0]; sky.style.setProperty('--s1', a); sky.style.setProperty('--s2', b); sky.style.setProperty('--s3', c); }
-    if (cur === sections.length - 1) game.unlock('explorer');
     // header frost, progress line, speed lines, parallax numbers
     document.querySelector('header')?.classList.toggle('solid', scrollY > 40);
     const m = document.documentElement.scrollHeight - innerHeight;
@@ -174,7 +172,7 @@ function startPetals(on, cleanups) {
   let mx = -999, my = -999, last = performance.now(), live = true, raf;
   on(window, 'pointermove', e => { if (e.pointerType === 'mouse') { mx = e.clientX; my = e.clientY; } }, { passive: true });
   on(window, 'pointerdown', e => {
-    for (const p of petals) if (Math.hypot(e.clientX - p.x, e.clientY - p.y) < p.s * 1.8 + 8) { Object.assign(p, make(true)); game.petal(); break; }
+    for (const p of petals) if (Math.hypot(e.clientX - p.x, e.clientY - p.y) < p.s * 1.8 + 8) { Object.assign(p, make(true)); break; }
   });
   on(document, 'visibilitychange', () => { live = !document.hidden; if (live) { last = performance.now(); raf = requestAnimationFrame(tick); } });
   function draw(p) {

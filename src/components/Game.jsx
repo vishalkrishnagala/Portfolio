@@ -1,52 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { ACHIEVEMENTS, PROJECTS, CERTS, PROFILE } from '../data/content.js';
-import { useGame, game } from '../lib/game.js';
+import { PROJECTS, CERTS, PROFILE } from '../data/content.js';
 import { useDialog } from './ui.jsx';
 
 export function Hud({ onTerminal }) {
-  const g = useGame();
-  const [open, setOpen] = useState(false);
-  const [pop, setPop] = useState(0);
-  useEffect(() => { setPop(p => p + 1); }, [g.petals, g.got.length]);
-  useEffect(() => {
-    if (!open) return;
-    const close = e => { if (!e.target.closest('#ach-panel, #hud')) setOpen(false); };
-    document.addEventListener('click', close); return () => document.removeEventListener('click', close);
-  }, [open]);
-  return <>
-    <div id="hud">
-      <button type="button" aria-expanded={open} aria-controls="ach-panel" title="Achievements" onClick={() => setOpen(o => !o)}>
-        <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c-3-2.5-7-6-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4-4 7.5-7 10z" fill="#FF8FC7" /></svg>
-        <span key={'p' + pop} className="pop">{g.petals}</span><span aria-hidden="true">·</span>
-        <span className="lv pop" key={'l' + g.got.length}>Lv {1 + g.got.length}</span>
-        <span className="xp" aria-hidden="true"><i style={{ width: `${(g.got.length / ACHIEVEMENTS.length) * 100}%` }} /></span>
-        <span className="sr-only">Open achievements</span>
-      </button>
-      <button type="button" onClick={onTerminal} title="Open terminal (press `)"><span className="mono" aria-hidden="true">&gt;_</span><span className="hidden sm:inline">Terminal</span></button>
-    </div>
-    <section id="ach-panel" hidden={!open} aria-label="Achievements">
-      <div className="flex items-baseline justify-between"><h2 className="display text-[1.4rem]">Achievements</h2><span className="text-[13px] muted">{g.got.length} / {ACHIEVEMENTS.length}</span></div>
-      <p className="text-[13px] muted mt-1">Click the particles, hold to pull them in, catch the petals, open the certificates, try the terminal…</p>
-      <div className="mt-3">
-        {ACHIEVEMENTS.map(([id, ic, t, d]) => {
-          const has = g.got.includes(id);
-          return <div key={id} className={'ach' + (has ? ' got' : '')}><span className="badge" aria-hidden="true">{has ? ic : '🔒'}</span><div><p className="text-[14px] font-medium">{t}</p><p className="text-[12.5px] muted">{d}</p></div></div>;
-        })}
-      </div>
-    </section>
-  </>;
-}
-
-export function Toasts() {
-  const g = useGame();
   return (
-    <div id="toasts" aria-live="polite">
-      {g.toasts.map(t => (
-        <div key={t.id} className={'toast' + (t.tip ? ' tip' : '')}>
-          <span className="badge" aria-hidden="true">{t.icon}</span>
-          <div><p className="text-[12px] muted">{t.tip ? 'Tip' : 'Achievement unlocked'}</p><p className="font-semibold text-[15px]">{t.title}</p><p className="text-[13px] muted">{t.sub}</p></div>
-        </div>
-      ))}
+    <div id="hud">
+      <button type="button" onClick={onTerminal} title="Open terminal (press `)"><span className="mono" aria-hidden="true">&gt;_</span><span className="hidden sm:inline">Terminal</span></button>
     </div>
   );
 }
@@ -80,7 +39,7 @@ export function Terminal({ open, onClose, openProject, openCert }) {
     rainbow: () => { dispatchEvent(new Event('rainbow')); print('rainbow mode toggled ✨'); },
     goto: a => goto(a[0]),
     sudo: a => {
-      game.unlock('hacker'); const hire = /hire/.test(a.join(' '));
+      const hire = /hire/.test(a.join(' '));
       print(hire ? <><C>[sudo]</C> password for recruiter: ********{'\n'}<C c="c1">Access granted.</C> Great choice. Opening contact… 🎉</> : <><C>[sudo]</C> nice try. <C c="dim">(hint: sudo hire vishal)</C></>);
       if (hire) setTimeout(() => goto('contact'), 1200);
     },
