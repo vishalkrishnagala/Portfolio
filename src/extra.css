@@ -104,7 +104,7 @@ dialog#pmodal { width: min(1120px, calc(100% - 24px)); }
 .cs-frame .shot { aspect-ratio: auto; max-height: 64vh; object-fit: contain; background: #0b0b0f; }
 .cs-h { font: 600 1.3rem/1.2 'Clash Grotesk', sans-serif; letter-spacing: -.01em; margin-bottom: .8rem; display: flex; align-items: center; gap: .6rem; }
 .cs-h::before { content: ''; width: 18px; height: 3px; border-radius: 3px; background: linear-gradient(90deg, var(--sunset), var(--sakura)); }
-.cs-block { font-size: 15.5px; line-height: 1.7; color: color-mix(in srgb, var(--text) 92%, transparent); }
+.cs-block { font-size: 15.5px; line-height: 1.7; color: rgba(238,235,229,.92); }
 .cs-block p { max-width: 75ch; }
 .cs-steps { display: grid; gap: 12px; counter-reset: none; }
 .cs-steps li { display: flex; gap: 14px; align-items: flex-start; }
@@ -297,3 +297,9 @@ input, textarea, [contenteditable="true"] { caret-color: auto; }
 @media (min-width: 900px) and (max-width: 1279px) {
   .copy p { font-size: 17px; }
 }
+
+/* 2D fallback globe (shown only when the 3D can't run) */
+#fx2d { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; opacity: 0; transition: opacity 1.6s ease; mix-blend-mode: screen; }
+#fx2d.ready { opacity: 1; }
+/* odd number of contact cards: the last one spans the full row instead of sitting alone */
+#contact-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; }

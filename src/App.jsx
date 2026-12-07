@@ -5,6 +5,7 @@ import { CertGallery, CertViewer, useCertViewer } from './components/Certificate
 import { Hud, Terminal } from './components/Game.jsx';
 import { startEffects } from './lib/effects.js';
 import { startRipples } from './lib/ripple.js';
+import { startFallback } from './lib/fallback2d.js';
 
 /* Short intro: the name draws in and the curtain lifts. Once per visit; skipped for reduced motion. */
 function Intro() {
@@ -44,7 +45,7 @@ function ToTop() {
 }
 
 export default function App() {
-  const canvas = useRef(null);
+  const canvas = useRef(null), canvas2d = useRef(null);
   const viewer = useCertViewer();
   const [project, setProject] = useState(null);
   const [term, setTerm] = useState(false);
@@ -54,16 +55,26 @@ export default function App() {
   useEffect(() => {
     const stop = startEffects(), stopRipples = startRipples();
 
-    // 3D particles: only after the page has painted and the browser is idle, and never on
-    // reduced-motion, data-saver or low-memory devices (the page works fully without them).
+    // 3D particles load once the page has painted and the browser is idle.
+    // Reduce-motion devices get a calm version, low-memory devices a lighter one. Where WebGL is
+    // missing or blocked (privacy shields, ad blockers, hardware acceleration off) or the 3D fails
+    // to load, a 2D dotted globe takes its place, so every visitor sees something.
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const weak = (navigator.deviceMemory && navigator.deviceMemory < 4) || navigator.connection?.saveData;
+    const lite = (navigator.deviceMemory && navigator.deviceMemory < 4) || !!navigator.connection?.saveData;
     const gl = (() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })();
-    let idle;
-    if (!reduce && !weak && gl) {
-      const go = () => import('./lib/particles.js').then(m => m.startParticles(canvas.current)).catch(e => console.warn('3D skipped', e));
+    let idle, stopFallback;
+    const fallback = () => {
+      if (stopFallback || !canvas2d.current) return;
+      canvas.current?.classList.remove('ready'); if (canvas.current) canvas.current.style.display = 'none';
+      stopFallback = startFallback(canvas2d.current, { calm: reduce });
+    };
+    addEventListener('fx-failed', fallback);
+    if (gl) {
+      const go = () => import('./lib/particles.js')
+        .then(m => m.startParticles(canvas.current, { lite, calm: reduce }))
+        .catch(e => { console.warn('3D unavailable, using 2D fallback', e); fallback(); });
       idle = 'requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 1500 }) : setTimeout(go, 300);
-    }
+    } else fallback();
 
     // keyboard: ` opens the terminal · ↑↑↓↓←→←→BA toggles rainbow mode
     const KONAMI = ['arrowup', 'arrowup', 'arrowdown', 'arrowdown', 'arrowleft', 'arrowright', 'arrowleft', 'arrowright', 'b', 'a']; let k = 0;
@@ -75,7 +86,7 @@ export default function App() {
       if (k === KONAMI.length) { k = 0; dispatchEvent(new Event('rainbow')); }
     };
     addEventListener('keydown', onKey);
-    return () => { stop(); stopRipples(); removeEventListener('keydown', onKey); if (idle && 'cancelIdleCallback' in window) cancelIdleCallback(idle); };
+    return () => { stop(); stopRipples(); stopFallback?.(); removeEventListener('fx-failed', fallback); removeEventListener('keydown', onKey); if (idle && 'cancelIdleCallback' in window) cancelIdleCallback(idle); };
   }, []);
 
   return <>
@@ -83,6 +94,7 @@ export default function App() {
     <div id="sky" aria-hidden="true"><i /><b /></div>
     <div id="lines" aria-hidden="true" />
     <canvas id="fx" ref={canvas} aria-hidden="true" />
+    <canvas id="fx2d" ref={canvas2d} aria-hidden="true" />
     <div id="progress" aria-hidden="true" />
     <div className="grain" aria-hidden="true" />
     <canvas id="petals" aria-hidden="true" />

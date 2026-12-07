@@ -8,11 +8,13 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { MeshSurfaceSampler } from 'three/examples/jsm/math/MeshSurfaceSampler.js';
 import { CERTS } from '../data/content.js';
 
-export async function startParticles(canvas) {
+/* lite: weaker devices get fewer particles, no bloom and a lower resolution.
+   calm: "reduce motion" is on, so the shapes turn very slowly and scrolling doesn't spin them. */
+export async function startParticles(canvas, { lite = false, calm = false } = {}) {
   await document.fonts.load('700 100px "Clash Grotesk"').catch(() => {});
 
   const mobile = innerWidth < 900;
-  const N = mobile ? 7000 : 15000;
+  const N = lite ? 4000 : mobile ? 7000 : 15000;
   const rnd = (() => { let s = 1337; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
 
   /* ------------ shape generators: each returns N xyz points ------------ */
@@ -71,8 +73,10 @@ export async function startParticles(canvas) {
     .map(([a, b]) => [new THREE.Color(a), new THREE.Color(b)]);
 
   /* ------------ renderer ------------ */
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
-  const dpr = Math.min(devicePixelRatio || 1, 1.5);
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: lite ? 'default' : 'high-performance' });
+  const dpr = lite ? 1 : Math.min(devicePixelRatio || 1, 1.5);
+  // if the browser or graphics driver drops WebGL later, App swaps in the 2D fallback
+  canvas.addEventListener('webglcontextlost', () => dispatchEvent(new Event('fx-failed')), { once: true });
   renderer.setPixelRatio(dpr); renderer.setSize(innerWidth, innerHeight, false);
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, .1, 50);
@@ -159,7 +163,7 @@ export async function startParticles(canvas) {
   const composer = new EffectComposer(renderer);
   composer.setPixelRatio(dpr); composer.setSize(innerWidth, innerHeight);
   composer.addPass(new RenderPass(scene, camera));
-  composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), .85, .55, .1));
+  if (!lite) composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), .85, .55, .1));
   composer.addPass(new OutputPass());
 
   function layout() {
@@ -282,7 +286,7 @@ export async function startParticles(canvas) {
 
     // 3D shapes spin; text shapes settle facing the viewer
     const facing = (isText(base) && es < .5) || (isText(base + 1) && es >= .5) || P >= max - .001;
-    if (!facing) group.rotation.y += dt * (.35 + spin * 2.2);
+    if (!facing) group.rotation.y += dt * (calm ? .06 : .35 + spin * 2.2);
     else group.rotation.y += (Math.round(group.rotation.y / (Math.PI * 2)) * Math.PI * 2 - group.rotation.y) * (1 - Math.exp(-dt * 5));
     group.rotation.x += (tilt.y * .25 - group.rotation.x) * .06;
     group.rotation.z = tilt.x * -.05;
